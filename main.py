@@ -54,8 +54,9 @@ def blindar_video(input_path: str, output_path: str):
         "-map", "[v_final]", "-map", "[a_final]",
         "-map_metadata", "-1", # LIMPEZA TOTAL DE METADADOS (EXIF)
         "-metadata", f"title={unique_hash}", # GERAÇÃO DE HASH MD5 ÚNICA
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
-        "-c:a", "aac", "-b:a", "192k",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", # ULTRAFAST para evitar o Timeout da Render!
+        "-c:a", "aac", "-b:a", "128k",
+        "-shortest", # FORÇA A PARADA EXATA (EVITA LOOP INFINITO)
         output_path
     ]
     subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
@@ -63,7 +64,7 @@ def blindar_video(input_path: str, output_path: str):
 def blindar_imagem(input_path: str, output_path: str):
     ffmpeg_cmd = get_ffmpeg_path()
     
-    vf_filter = "noise=alls=8:allf=t+u,rgbashift=rh=2:bv=2,lenscorrection=cx=0.5:cy=0.5:k1=-0.05:k2=0.05,unsharp=5:5:1.5:5:5:0.0,eq=contrast=1.05:saturation=1.15"
+    vf_filter = "noise=alls=8:allf=t+u,lenscorrection=cx=0.5:cy=0.5:k1=-0.05:k2=0.05,unsharp=5:5:1.5:5:5:0.0,eq=contrast=1.05:saturation=1.15"
     unique_hash = uuid.uuid4().hex
     
     cmd = [
